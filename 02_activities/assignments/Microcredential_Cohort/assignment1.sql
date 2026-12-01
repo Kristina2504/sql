@@ -7,7 +7,7 @@
 /* 1. Write a query that returns everything in the customer table. */
 --QUERY 1
 
-
+SELECT * FROM customer;
 
 
 --END QUERY
@@ -17,7 +17,10 @@
 sorted by customer_last_name, then customer_first_ name. */
 --QUERY 2
 
-
+SELECT *  FROM customer
+-- WHERE customer_id BETWEEN 1 and 10
+ORDER by customer_last_name ASC, customer_first_name ASC
+LIMIT 10;
 
 
 --END QUERY
@@ -28,6 +31,9 @@ sorted by customer_last_name, then customer_first_ name. */
 Limit to 25 rows of output. */
 --QUERY 3
 
+SELECT * FROM customer_purchases
+WHERE product_id = 1 or product_id = 9
+LIMIT 25;
 
 
 
@@ -43,6 +49,12 @@ Limit to 25 rows of output.
 */
 --QUERY 4
 
+SELECT *,  quantity*cost_per_quantity as price
+FROM customer_purchases
+WHERE customer_id BETWEEN 8 and 10
+
+
+LIMIT 25;
 
 
 
@@ -56,8 +68,11 @@ columns and add a column called prod_qty_type_condensed that displays the word �
 if the product_qty_type is “unit,” and otherwise displays the word “bulk.” */
 --QUERY 5
 
-
-
+SELECT product_id, product_name
+,CASE WHEN product_qty_type = 'unit' THEN 'unit'
+ELSE 'bulk'
+END as product_qty_type_condensed
+FROM product;
 
 --END QUERY
 
@@ -67,7 +82,15 @@ add a column to the previous query called pepper_flag that outputs a 1 if the pr
 contains the word “pepper” (regardless of capitalization), and otherwise outputs 0. */
 --QUERY 6
 
-
+SELECT product_id, product_name
+,CASE WHEN product_qty_type = 'unit' THEN 'unit'
+ELSE 'bulk'
+END as product_qty_type_condensed
+,CASE WHEN product_name like '%pepper%'  
+THEN  '1'
+ELSE '0'
+END as pepper_flag
+FROM product;
 
 
 --END QUERY
@@ -79,7 +102,16 @@ vendor_id field they both have in common, and sorts the result by market_date, t
 Limit to 24 rows of output. */
 --QUERY 7
 
-
+SELECT  
+vendor.vendor_name,
+ market_date,
+vendor.vendor_id
+FROM vendor  
+INNER JOIN vendor_booth_assignments 
+  on vendor.vendor_id = vendor_booth_assignments.vendor_id
+  
+ORDER by market_date , vendor.vendor_name 
+LIMIT 24;
 
 
 --END QUERY
@@ -93,7 +125,12 @@ Limit to 24 rows of output. */
 at the farmer’s market by counting the vendor booth assignments per vendor_id. */
 --QUERY 8
 
+SELECT 
+vendor_id,
+count (*) as num_of_times
 
+FROM vendor_booth_assignments
+GROUP by vendor_id;
 
 
 --END QUERY
@@ -106,6 +143,15 @@ of customers for them to give stickers to, sorted by last name, then first name.
 HINT: This query requires you to join two tables, use an aggregate function, and use the HAVING keyword. */
 --QUERY 9
 
+SELECT 
+customer.customer_first_name,
+customer.customer_last_name,
+sum (cost_per_quantity*quantity) as total_spend
+FROM customer_purchases 
+INNER JOIN customer
+on customer.customer_id = customer_purchases.customer_id
+GROUP by customer_last_name, customer_first_name
+HAVING total_spend > 2000;
 
 
 
@@ -125,8 +171,10 @@ VALUES(col1,col2,col3,col4,col5)
 */
 --QUERY 10
 
+CREATE TABLE temp.new_vendor as select * FROM vendor;
 
-
+INSERT INTO temp.new_vendor (vendor_id, vendor_name, vendor_type, vendor_owner_first_name, vendor_owner_last_name)
+VALUES (10, 'Thomass Superfood store', 'Fresh Focused store', 'Thomas', 'Rosenthal')
 
 --END QUERY
 
