@@ -97,7 +97,7 @@ You can make this a running count by including an ORDER BY in the window functio
 Filter the visits to dates before April 29, 2022. */
 --QUERY 4
 
-SELECT DISTINCT customer_id, 
+SELECT customer_id, 
 product_id,
 market_date,
 count (*) OVER (PARTITION BY  customer_id, product_id order by market_date) AS running_total
@@ -164,9 +164,9 @@ sales_by_market_date AS (
 	FROM customer_purchases
 	GROUP BY market_date
 )
-SELECT 'best' as day, max(sales) FROM sales_by_market_date
+SELECT * FROM sales_by_market_date WHERE sales = (SELECT max(sales) FROM sales_by_market_date)
 UNION 
-SELECT 'worst' as day, min(sales) FROM sales_by_market_date;
+SELECT * FROM sales_by_market_date WHERE sales = (SELECT min(sales) FROM sales_by_market_date)
 
 
 --END QUERY
